@@ -1,11 +1,8 @@
 import csv
-import os
+import io
 import cv2
 import numpy as np
 import streamlit as st
-
-OUT_IMG = "outputs/annotated.jpg"
-OUT_CSV = "outputs/report.csv"
 
 SHELF_RATIOS = [
     ("Tier_1", 0.13, 0.21, 0.84, 0.14),
@@ -34,9 +31,6 @@ img = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
 if img is None:
     st.error("Image decode nahi hui, doosri file try karo.")
     st.stop()
-
-os.makedirs(os.path.dirname(OUT_IMG), exist_ok=True)
-os.makedirs(os.path.dirname(OUT_CSV), exist_ok=True)
 
 h_img, w_img = img.shape[:2]
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -78,23 +72,34 @@ for name, xf, yf, wf, hf in SHELF_RATIOS:
         color,
         2,
     )
-    rows.append({"shelf": name, "raw_edge_pct": round(raw_ratio, 2), "fill_pct": fill_pct, "status": status})
+    rows.append({
+        "shelf": name,
+        "raw_edge_pct": round(raw_ratio, 2),
+        "fill_pct": fill_pct,
+        "status": status,
+    })
 
-cv2.imwrite(OUT_IMG, annotated)
-
-with open(OUT_CSV, "w", newline="") as f:
-    writer = csv.writer(f)
-    writer.writerow(["shelf", "raw_edge_pct", "fill_pct", "status"])
-    for r in rows:
-        writer.writerow([r["shelf"], r["raw_edge_pct"], r["fill_pct"], r["status"]])
+csv_buf = io.StringIO()
+writer = csv.writer(csv_buf)
+writer.writerow(["shelf", "raw_edge_pct", "fill_pct", "status"])
+for r in rows:
+    writer.writerow([r["shelf"], r["raw_edge_pct"], r["fill_pct"], r["status"]])
 
 col1, col2 = st.columns([2, 1])
 
 with col1:
-    st.image(cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB), caption="Annotated Output", use_container_width=True)
+    st.image(
+        cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB),
+        caption="Annotated Output",
+        use_container_width=True,
+    )
 
 with col2:
     st.subheader("Report")
     st.dataframe(rows, use_container_width=True, hide_index=True)
-    with open(OUT_CSV, "rb") as f:
-        st.download_button("Download report.csv", data=f.read(), file_name="report.csv", mime="text/csv")
+    st.download_button(
+        "Download report.csv",
+        data=csv_buf.getvalue().encode("utf-8"),
+        file_name="report.csv",
+        mime="text/csv",
+    )

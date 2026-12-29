@@ -18,11 +18,11 @@ A lightweight, non-AI computer vision tool built with **Python**, **OpenCV**, an
 
 ```text
 opencv-projects/
-├── app.py             # CLI script for static shelf image processing
-streamlit_app.py       # Upload-based Streamlit UI
-data/
- └── samples/           # Optional sample images
-outputs/
-  ├── annotated.jpg      # Generated output image
-  └── report.csv         # Generated fill-level report
-README.md
+├── app.py                 # CLI script for static shelf image processing
+├── streamlit_app.py       # Upload-based Streamlit UI
+├── data/
+│   └── samples/           # Optional sample images
+├── outputs/
+│   ├── annotated.jpg      # Generated output image
+│   └── report.csv         # Generated fill-level report
+└── README.md
