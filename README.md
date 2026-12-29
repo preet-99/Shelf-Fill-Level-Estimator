@@ -26,3 +26,15 @@ opencv-projects/
 │   ├── annotated.jpg      # Generated output image
 │   └── report.csv         # Generated fill-level report
 └── README.md
+
+
+## Example Output
+
+![Annotated retail shelf example](assets/example_output.jpg)
+
+Sample 4-tier run using the default calibration (`EMPTY_BASELINE_RATIO = 4.69`, `FULL_SPAN_RATIO = 14.0`):
+
+| Tier | Status | Notes |
+| :--- | :--- | :--- |
+| `Tier_1` | `OK` | `93.5%` fill estimate |
+| `Tier_2`–`Tier_4` | `OK` | Detected inside configured ROI bands (minor label overlap on dense shelves) |
