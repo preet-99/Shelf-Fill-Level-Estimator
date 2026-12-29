@@ -17,7 +17,7 @@ st.title("Shelf Fill-Level Estimator")
 uploaded = st.file_uploader("Upload shelf image", type=["jpg", "jpeg", "png"])
 
 if uploaded is None:
-    st.info("Pehle ek shelf image upload karo.")
+    st.info("Upload a shelf image to begin.")
     st.stop()
 
 with st.sidebar:
@@ -29,7 +29,7 @@ file_bytes = np.asarray(bytearray(uploaded.read()), dtype=np.uint8)
 img = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
 
 if img is None:
-    st.error("Image decode nahi hui, doosri file try karo.")
+    st.error("Could not decode the image. Please try another file.")
     st.stop()
 
 h_img, w_img = img.shape[:2]
